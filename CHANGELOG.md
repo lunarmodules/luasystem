@@ -27,6 +27,12 @@ The scope of what is covered by the version number excludes:
 
 ## Version history
 
+### version 0.x.x, unreleased
+
+- Fix: `isatty` no longer crashes the process when called with a closed file; it now
+  raises a Lua error instead, matching the behaviour of Lua's own `io` library.
+  See [#105](https://github.com/lunarmodules/luasystem/issues/105).
+
 ### version 0.7.1, released 26-Apr-2026
 
 - Fix: improve error messages and handling on Windows.
