@@ -77,6 +77,8 @@ static int pusherror(lua_State *L, const char *info)
 /***
 Checks if a file-handle is a TTY.
 
+Throws an error if the file is closed.
+
 @function isatty
 @tparam file file the file-handle to check, one of `io.stdin`, `io.stdout`, `io.stderr`.
 @treturn boolean true if the file is a tty
@@ -89,8 +91,34 @@ if system.isatty(io.stdin) then
 end
 */
 static int lst_isatty(lua_State* L) {
-    FILE **fh = (FILE **) luaL_checkudata(L, 1, LUA_FILEHANDLE);
-    lua_pushboolean(L, isatty(fileno(*fh)));
+#if LUA_VERSION_NUM == 501
+    // Lua 5.1 and LuaJIT: the FILE pointer of a closed file is NULL
+    FILE *file = *(FILE **)luaL_checkudata(L, 1, LUA_FILEHANDLE);
+    int closed = (file == NULL);
+#else
+    // Lua 5.2+: 'closef' of a closed file is NULL, the FILE pointer is stale
+    luaL_Stream *stream = (luaL_Stream *)luaL_checkudata(L, 1, LUA_FILEHANDLE);
+    FILE *file = stream->f;
+    int closed = (stream->closef == NULL);
+#endif
+    if (closed) {
+        // Without this check Windows ends the process: isatty(-1) is an invalid
+        // parameter for the C runtime, which pcall cannot catch.
+        return luaL_error(L, "attempt to use a closed file");
+    }
+
+    int fd = fileno(file);
+#if defined(_MSC_VER) && !defined(_DLL)
+    // Static C runtime (/MT): this module has its own table of open files, only
+    // the descriptors 0-2 are the same as in Lua. Looking up any other one gives
+    // a wrong result, or ends the process if it is beyond the end of the table.
+    if (fd > 2) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+#endif
+
+    lua_pushboolean(L, isatty(fd));
     return 1;
 }
 
