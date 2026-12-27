@@ -102,6 +102,45 @@ describe("Terminal:", function()
       )
     end)
 
+
+    it("returns false for a file", function()
+      local file = assert(io.open("./spec/04-term_spec.lua"))
+      finally(function() file:close() end)
+      assert.is_false(system.isatty(file))
+    end)
+
+
+    it("returns false for a file, with many files open", function()
+      -- with a static C runtime on Windows, file descriptors from 64 up made the
+      -- process exit without an error message
+      local files = {}
+      finally(function()
+        for _, file in ipairs(files) do file:close() end
+      end)
+
+      for i = 1, 100 do
+        files[i] = assert(io.open("./spec/04-term_spec.lua"))
+        assert.is_false(system.isatty(files[i]))
+      end
+    end)
+
+
+    it("returns an error if called with a closed file", function()
+      -- on Windows this made the process exit without an error message
+      local file = assert(io.open("./spec/04-term_spec.lua"))
+      file:close()
+      assert.has.error(function()
+        system.isatty(file)
+      end, "attempt to use a closed file")
+    end)
+
+
+    it("returns an error if called with an invalid argument", function()
+      assert.has.error(function()
+        system.isatty("invalid")
+      end, "bad argument #1 to 'isatty' (FILE* expected, got string)")
+    end)
+
   end)
 
 
