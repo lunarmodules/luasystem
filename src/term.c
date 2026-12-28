@@ -16,8 +16,9 @@
 #ifdef _WIN32
 # include <windows.h>
 # include <locale.h>
+# include <conio.h>
+# include <io.h>
 # ifndef _MSC_VER
-#  include <conio.h>
 #  include <unistd.h>
 #  include <stddef.h>
 # endif
