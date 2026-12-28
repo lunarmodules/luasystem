@@ -32,6 +32,8 @@ The scope of what is covered by the version number excludes:
 - Fix: `isatty` no longer crashes the process when called with a closed file; it now
   raises a Lua error instead, matching the behaviour of Lua's own `io` library.
   See [#105](https://github.com/lunarmodules/luasystem/issues/105).
+- Fix: include the headers that declare `SIZE_MAX`, `isatty` and `_kbhit` when compiling
+  with MSVC. Compilers that reject implicit declarations, like clang-cl, stopped there.
 
 ### version 0.7.1, released 26-Apr-2026
 

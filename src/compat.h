@@ -26,6 +26,8 @@ void *luaL_testudata(lua_State *L, int ud, const char *tname);
 #endif
 
 #ifdef _MSC_VER
+#include <limits.h>
+#include <stdint.h>
 // MSVC Windows doesn't have ssize_t, so we define it here
 #if SIZE_MAX == UINT_MAX
 typedef int ssize_t;        /* common 32 bit case */
